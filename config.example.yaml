@@ -1,0 +1,76 @@
+# ---------------------------------------------------------------------------
+# Crypto Scalping Paper Trading Bot - configuration
+# Copy this file to config.yaml and edit. config.yaml is git-ignored.
+# ---------------------------------------------------------------------------
+
+universe:
+  # Market-cap window (USD) for coin selection.
+  min_market_cap_usd: 50000000      # $50M
+  max_market_cap_usd: 200000000     # $200M
+  top_n: 20                         # number of coins to track
+  vs_currency: usd
+  # Refresh the coin list every N cycles (CoinGecko free tier is rate-limited).
+  refresh_every_cycles: 20
+  # Minimum seconds between CoinGecko API calls. The free tier allows only
+  # ~10-30 calls/minute, and the bot makes one call per tracked coin per
+  # cycle, so keep this around 2.5s+ to avoid HTTP 429 rate-limit errors.
+  api_min_interval_seconds: 2.5
+
+schedule:
+  interval_seconds: 150             # 2.5 minutes between cycles
+
+strategies:
+  # Enable/disable and tune each strategy. Weights are used by the combiner.
+  ema_crossover:
+    enabled: true
+    weight: 1.0
+    fast_period: 9
+    slow_period: 21
+  rsi_reversion:
+    enabled: true
+    weight: 1.0
+    period: 14
+    oversold: 35
+  bollinger_breakout:
+    enabled: true
+    weight: 1.0
+    period: 20
+    num_std: 2.0
+  # A long position opens only when the summed weighted BUY score meets this
+  # threshold. This is your main tuning knob:
+  #   * Lower it  -> more trades, lower conviction.
+  #   * Raise it  -> fewer trades, higher conviction (needs more strategies
+  #                  to agree at once).
+  # With 3 strategies each contributing up to ~1.0, a value around 0.8 lets a
+  # single strong signal or two mild ones open a trade.
+  combiner:
+    min_score_to_enter: 0.8
+
+risk:
+  position_size_usd: 100            # simulated capital per trade
+  stop_loss_pct: 0.01               # 1%
+  take_profit_pct: 0.02             # 2%
+  max_open_positions: 5
+
+execution:
+  mode: paper                       # paper | live
+  fee_pct: 0.001                    # 0.1% per side
+  slippage_pct: 0.0005              # 0.05% per fill
+  starting_cash_usd: 1000
+  live:
+    exchange: binance
+    api_key: ""
+    api_secret: ""
+
+logging:
+  csv_file: trades.csv
+  google_sheets:
+    enabled: false
+    spreadsheet_name: "Crypto Scalper Log"
+    credentials_file: "google_credentials.json"
+  # Optional static HTML dashboard. When enabled, the bot rewrites
+  # output_path each cycle; open it in a browser (it auto-refreshes).
+  html_dashboard:
+    enabled: true
+    output_path: "dashboard.html"
+    refresh_seconds: 30

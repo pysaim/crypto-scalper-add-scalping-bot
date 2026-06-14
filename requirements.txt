@@ -1,0 +1,10 @@
+requests>=2.31
+pandas>=2.0
+PyYAML>=6.0
+rich>=13.0
+schedule>=1.2
+# Optional: Google Sheets logging
+gspread>=6.0
+google-auth>=2.0
+# Optional: live trading later
+ccxt>=4.0

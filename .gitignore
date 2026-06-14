@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+config.yaml
+google_credentials.json
+trades.csv
+dashboard.html
+*.log
+.DS_Store
